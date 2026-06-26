@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Progetto in Numeri: budget planner per progetti sociali." />
+  <title>Progetto in Numeri</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Progetto in Numeri, home">
+        <span class="brand-mark" aria-hidden="true">TF</span>
+        <span>
+          <strong>Progetto in Numeri</strong>
+          <small>Budget planner per iniziative sociali</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="local-badge">Salvataggio locale</span>
+        <button class="button button-ghost" id="resetButton" type="button">Azzera bozza</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PIANIFICAZIONE ECONOMICA</p>
+          <h1>Costruisci un budget chiaro,<br />prima di trasformarlo in un problema.</h1>
+          <p class="hero-copy">
+            Inserisci voci di costo, cofinanziamento e dati essenziali del progetto.
+            Ottieni un quadro leggibile, esportabile e pronto da discutere con il tuo team.
+          </p>
+        </div>
+        <aside class="hero-note">
+          <strong>Strumento operativo</strong>
+          <p>Non verifica ammissibilità, massimali di bando o regole fiscali: controlla sempre avviso, statuto e documentazione applicabile.</p>
+        </aside>
+      </section>
+
+      <section class="project-panel card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ANAGRAFICA SINTETICA</p>
+            <h2>Dati del progetto</h2>
+          </div>
+          <span class="autosave" id="autosaveStatus">Bozza salvata nel browser</span>
+        </div>
+
+        <div class="project-grid">
+          <label>
+            Titolo del progetto
+            <input id="projectTitle" type="text" maxlength="90" placeholder="Es. Laboratori di autonomia digitale" />
+          </label>
+          <label>
+            Ente proponente
+            <input id="organizationName" type="text" maxlength="90" placeholder="Es. Associazione ... APS" />
+          </label>
+          <label>
+            Beneficiari stimati
+            <input id="beneficiaries" type="number" min="0" step="1" placeholder="Es. 45" />
+          </label>
+          <label>
+            Durata in mesi
+            <input id="duration" type="number" min="0" step="1" placeholder="Es. 12" />
+          </label>
+          <label>
+            Cofinanziamento previsto
+            <input id="cofinancing" type="number" min="0" step="0.01" placeholder="0,00" />
+          </label>
+          <label>
+            Note di sintesi
+            <input id="projectNote" type="text" maxlength="140" placeholder="Es. Cofinanziamento in risorse proprie e volontariato" />
+          </label>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Riepilogo economico">
+        <article class="metric-card card">
+          <span>Budget complessivo</span>
+          <strong id="totalBudget">€ 0,00</strong>
+          <small>Somma delle voci inserite</small>
+        </article>
+        <article class="metric-card card accent-blue">
+          <span>Contributo richiesto</span>
+          <strong id="requestedGrant">€ 0,00</strong>
+          <small>Budget meno cofinanziamento</small>
+        </article>
+        <article class="metric-card card accent-green">
+          <span>Costo per beneficiario</span>
+          <strong id="costPerBeneficiary">—</strong>
+          <small>Indicatore orientativo</small>
+        </article>
+        <article class="metric-card card accent-amber">
+          <span>Quota cofinanziata</span>
+          <strong id="cofinancingRate">0%</strong>
+          <small>Incidenza sul budget</small>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="card budget-card">
+          <div class="section-heading budget-heading">
+            <div>
+              <p class="eyebrow">BUDGET DI PROGETTO</p>
+              <h2>Voci economiche</h2>
+              <p class="section-copy">Mantieni descrizioni chiare: chi leggerà il budget non deve indovinare cosa hai previsto.</p>
+            </div>
+            <button class="button button-primary" id="addItemButton" type="button">+ Aggiungi voce</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Categoria</th>
+                  <th>Descrizione</th>
+                  <th>Importo</th>
+                  <th aria-label="Azioni"></th>
+                </tr>
+              </thead>
+              <tbody id="budgetItems"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="emptyBudgetState" hidden>
+            <strong>Nessuna voce inserita.</strong>
+            <span>Aggiungi il primo costo per iniziare a costruire il budget.</span>
+          </div>
+        </article>
+
+        <aside class="card analysis-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LETTURA DEL BUDGET</p>
+              <h2>Ripartizione costi</h2>
+            </div>
+          </div>
+          <div class="breakdown" id="categoryBreakdown"></div>
+          <p class="analysis-note" id="analysisNote">Inserisci almeno una voce di costo per visualizzare la ripartizione.</p>
+        </aside>
+      </section>
+
+      <section class="export-card card">
+        <div>
+          <p class="eyebrow">OUTPUT</p>
+          <h2>Esporta o stampa la bozza</h2>
+          <p>Il CSV è utile per rielaborare i dati; il PDF del browser è utile per condividere una prima bozza con il direttivo o il team di progettazione.</p>
+        </div>
+        <div class="export-actions">
+          <button class="button button-secondary" id="exportCsvButton" type="button">Esporta CSV</button>
+          <button class="button button-secondary" id="exportJsonButton" type="button">Backup JSON</button>
+          <button class="button button-primary" id="printButton" type="button">Stampa / Salva PDF</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Progetto in Numeri · strumento locale per la pianificazione</span>
+      <span>I dati restano nel browser fino a quando non li elimini.</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
